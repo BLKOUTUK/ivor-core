@@ -30,6 +30,7 @@ import intelligenceRoutes from './api/intelligenceRoutes.js'
 import shopRoutes from './api/shopRoutes.js'
 import stripeWebhookRoutes from './api/webhooks/stripeWebhook.js'
 import zeffyWebhookRoutes from './api/webhooks/zeffyWebhook.js'
+import setAPlaceRoutes from './api/setAPlaceRoutes.js'
 import checkoutRoutes from './api/checkoutRoutes.js'
 import campaignRoutes from './api/campaignRoutes.js'
 import interviewRoutes from './api/interviewRoutes.js'
@@ -158,6 +159,7 @@ app.use('/api/events', eventsWebhookRoutes)
 // Liberation-integrated API routes (central gateway for frontends)
 app.use('/api/events', eventsRoutes)  // Events calendar API
 app.use('/api/news', newsRoutes)      // Newsroom API
+app.use('/api/beam-day', setAPlaceRoutes)  // Set a place counter (Zeffy, read-only)
 app.use('/api/dashboard', dashboardRoutes)  // Liberation dashboard API
 app.use('/api/notifications', notificationRoutes)  // Push notifications API
 app.use('/api/discover', discoverRoutes)  // Smart discovery & recommendations API
