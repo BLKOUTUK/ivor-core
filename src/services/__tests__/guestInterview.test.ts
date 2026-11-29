@@ -78,3 +78,13 @@ describe('cleanTranscript', () => {
     expect(cleanTranscript([{ q: 0, answer: 'x'.repeat(20000) }], 8)![0].answer).toHaveLength(8000)
   })
 })
+
+describe('guest interview: BLKOUT BTS organiser set', () => {
+  const bts = GUEST_INTERVIEWS['blkout-bts-2026']
+  it('has eight questions and guards attendee privacy', () => {
+    expect(bts.questions).toHaveLength(8)
+    expect(bts.questions[0]).toBe('What do you run, and who is it for?')
+    expect(bts.system).toMatch(/Never ask for the names, identities/)
+    expect(bts.system).not.toMatch(/\bshe\b|\bher\b/)
+  })
+})

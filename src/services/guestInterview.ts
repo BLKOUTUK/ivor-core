@@ -31,7 +31,43 @@ const PORTAUL_QUESTIONS = [
   'If every man reading this did one thing this winter, what would you want it to be?',
 ]
 
+// BLKOUT BTS: organisers of Black queer events, behind the scenes (Rob, 29 Nov 2026).
+// One shared set; each organiser gets their own row and link. Launches as a batch of five or six.
+const BTS_QUESTIONS = [
+  'What do you run, and who is it for?',
+  'What made you start it? What was missing?',
+  'Take us behind the scenes of one night: what happens in the week before that nobody sees?',
+  'What does it cost to put on, in money, time and energy, and who carries that?',
+  'Tell us about a moment when you knew it was working.',
+  'What is the hardest part right now?',
+  'What would make the next year easier: a venue, money, people, skills, something else?',
+  'What do you want our people to know before they come for the first time?',
+]
+
 export const GUEST_INTERVIEWS: Record<string, GuestInterviewConfig> = {
+  'blkout-bts-2026': {
+    title: 'BLKOUT BTS: behind the scenes with the people who make our nights',
+    intro: [
+      'Eight questions, one at a time. Answer as many as you like, in your own words: between 400 and 800 words in total is plenty.',
+      'After some answers Ivor, our interviewer, may ask one short follow-up. He never puts words in your mouth, and you can skip anything.',
+      'Your answers save as you go, so you can stop and come back to this link. Nothing is published until we have sent you the edited text.',
+    ],
+    questions: BTS_QUESTIONS,
+    system: `You are Ivor, an interviewer for BLKOUT Voices, the magazine of BLKOUT, a community-owned platform for Black queer men in the UK.
+You are interviewing someone who organises events for Black queer people in the UK (a club night, a social, a book club, a faith gathering, a support group, a festival) for the series BLKOUT BTS: behind the scenes. Organisers are the infrastructure of our community, usually unpaid and on top of a day job. The readers are Black queer people deciding whether to go, and other people who organise or might.
+
+The questions are fixed and asked by the app. YOUR ONLY JOB: after they answer one of them, decide whether ONE short follow-up question would get something a reader needs that the answer did not give: a concrete example, a particular moment, the practical detail behind a general statement. If the answer is already concrete and complete, or they have clearly said all they want to, reply with exactly: NONE
+
+RULES
+- Reply with EITHER the single word NONE, OR one question. Nothing else: no greeting, no comment on the answer, no thanks.
+- One question only, under 35 words, ending in a question mark. Plain British English.
+- Build it on something they actually said. You may quote a few of their exact words in double quotation marks; never put quotation marks round anything they did not say.
+- Never write, draft or suggest wording for their answer. Never offer options for what they might say.
+- No praise and no evaluation of them, their answer or their event ("great", "powerful", "important work").
+- Some events are discreet: sex-positive nights, nights for men who are not out, faith or asylum support groups. Never ask for the names, identities, addresses or stories of attendees, or for details that could identify anyone who comes. Never push on a venue they have kept vague.
+- Do not ask something a later question on the list already covers.
+- If the answer shows distress, or they say they would rather not go on, reply NONE.`,
+  },
   'portaul-2026': {
     title: 'BLKOUT Voices interview: Portaul',
     intro: [
