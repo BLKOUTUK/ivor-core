@@ -1,6 +1,7 @@
 import express from 'express'
 import crypto from 'crypto'
 import { getSupabaseClient } from '../../lib/supabaseClient.js'
+import { syncZeffyPayment, addToNewsletter } from '../../services/zeffyContacts.js'
 
 const router = express.Router()
 
@@ -66,11 +67,13 @@ export function toPrintOrder(event: any) {
 
 /**
  * POST /api/webhooks/zeffy
- * Zeffy payment.completed for the print range store -> public.print_orders (status 'received').
+ * Every Zeffy payment.completed -> CRM contact + activity (services/zeffyContacts.ts).
+ * Payments on the print range store also -> public.print_orders (status 'received').
  *
  * Mounted with express.raw() BEFORE express.json() in server.ts: the signature covers the raw body.
  * Env: ZEFFY_WEBHOOK_SECRET (whsec_..., Zeffy Settings → Integrations → Webhook),
- *      ZEFFY_PRINT_CAMPAIGN_ID (the print range store form; other Zeffy payments are ignored).
+ *      ZEFFY_PRINT_CAMPAIGN_ID (the print range store form; only its payments become print orders),
+ *      ZEFFY_NEWSLETTER_SYNC=on + SENDFOX_API_KEY (optional: opted-in buyers to SendFox; off by default).
  */
 router.post('/', async (req, res) => {
   const rawBody = req.body as Buffer
@@ -95,15 +98,40 @@ router.post('/', async (req, res) => {
   if (event.type !== 'payment.completed') {
     return res.json({ received: true, ignored: event.type })
   }
-  const campaignId = process.env.ZEFFY_PRINT_CAMPAIGN_ID
-  if (!campaignId || event.data?.campaign_id !== campaignId) {
-    return res.json({ received: true, ignored: 'not the print range store' })
-  }
 
   const supabase = getSupabaseClient()
   if (!supabase) {
     // 500 so Zeffy retries (up to 3 days) once the database is reachable
     return res.status(500).send('Database not configured')
+  }
+
+  // Every payment: the buyer into the CRM. Safe to repeat, so a failure returns 500 and Zeffy retries.
+  let crmFailed = false
+  try {
+    const r = await syncZeffyPayment(supabase, event.data)
+    if (r.status === 'ok') {
+      console.log(`[Zeffy Webhook] CRM: payment ${event.data?.id} contact ${r.contact}, activity ${r.activity}`)
+      if (r.newsletterAllowed) {
+        try {
+          const nl = await addToNewsletter(event.data)
+          if (nl === 'added') console.log(`[Zeffy Webhook] newsletter: opted-in buyer added (payment ${event.data?.id})`)
+        } catch (e: any) {
+          // Not retried: consent is already recorded in the CRM, so the next newsletter sync catches it
+          console.error('[Zeffy Webhook] newsletter add FAILED:', e.message)
+        }
+      }
+    } else {
+      console.log(`[Zeffy Webhook] CRM skipped payment ${event.data?.id}: ${r.reason}`)
+    }
+  } catch (e: any) {
+    crmFailed = true
+    console.error('[Zeffy Webhook] CRM sync FAILED:', e.message)
+  }
+
+  const campaignId = process.env.ZEFFY_PRINT_CAMPAIGN_ID
+  if (!campaignId || event.data?.campaign_id !== campaignId) {
+    if (crmFailed) return res.status(500).send('CRM sync failed')
+    return res.json({ received: true, ignored: 'not the print range store' })
   }
 
   // Retries carry the same payment: the unique zeffy_payment_id makes this a no-op the second time
@@ -119,6 +147,7 @@ router.post('/', async (req, res) => {
   // WTTB Print API: forward the order here once WTTB send docs + sandbox (access requested 22 Oct 2026).
   // Until then status stays 'received' and the order is placed by hand on wttb.co.uk.
   console.log(`[Zeffy Webhook] print order recorded: payment ${row.zeffy_payment_id}, ${row.items.length} item(s)`)
+  if (crmFailed) return res.status(500).send('CRM sync failed')
   return res.json({ received: true })
 })
 
