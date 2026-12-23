@@ -168,6 +168,14 @@ app.use('/api/events', eventsWebhookRoutes)
 app.use('/api/events', eventsRoutes)  // Events calendar API
 app.use('/api/news', newsRoutes)      // Newsroom API
 app.use('/api/beam-day', setAPlaceRoutes)  // Set a place counter (Zeffy, read-only)
+// Not available (23 Dec 2026): these answered with invented figures as if real.
+// /api/analytics and /api/organizer used Math.random(); /api/groups served seeded demo
+// groups from memory; the wellness score was random and wellness/achievements/user
+// progress were fixed numbers for any user. None of these routes reads the database. Say so
+// plainly rather than serve a number that parses as a result.
+const notAvailable = (_req: express.Request, res: express.Response) =>
+  res.status(501).json({ success: false, available: false, error: 'Not available' })
+app.use(['/api/analytics', '/api/organizer', '/api/groups', '/api/wellness/assessment', '/api/wellness/progress', '/api/achievements', '/api/user/:userId/progress'], notAvailable)
 app.use('/api/dashboard', dashboardRoutes)  // Liberation dashboard API
 app.use('/api/notifications', notificationRoutes)  // Push notifications API
 app.use('/api/discover', discoverRoutes)  // Smart discovery & recommendations API
@@ -496,6 +504,7 @@ app.post('/api/chat', async (req, res) => {
 })
 
 // Wellness Coaching API
+// Unreachable: answered 501 by notAvailable above (invented figures).
 app.post('/api/wellness/assessment', async (req, res) => {
   try {
     const { userId, answers, sectionId } = req.body
@@ -523,6 +532,7 @@ app.post('/api/wellness/assessment', async (req, res) => {
   }
 })
 
+// Unreachable: answered 501 by notAvailable above (invented figures).
 app.get('/api/wellness/progress/:userId', async (req, res) => {
   try {
     const { userId } = req.params
@@ -704,6 +714,7 @@ app.post('/api/crisis/assessment', async (req, res) => {
 })
 
 // Achievement System API
+// Unreachable: answered 501 by notAvailable above (invented figures).
 app.get('/api/achievements/:userId', async (req, res) => {
   try {
     const { userId } = req.params
@@ -773,6 +784,7 @@ app.post('/api/recommendations/:recommendationId/feedback', async (req, res) => 
 })
 
 // User Progress API
+// Unreachable: answered 501 by notAvailable above (invented figures).
 app.get('/api/user/:userId/progress', async (req, res) => {
   try {
     const { userId } = req.params
