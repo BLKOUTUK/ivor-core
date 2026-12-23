@@ -155,6 +155,10 @@ app.use('/api', feedbackRoutes)
 // all: resource create/update/delete, /scrape-website (fetches any URL), and social posting.
 // No BLKOUT app calls them without a session. Must sit before every mount below.
 app.use(['/api/admin', '/api/social/workflow', '/api/social/emergency'], requireSessionMiddleware, requireAdminMiddleware)
+// Dashboard routes that return pending (unmoderated) items with titles, organisers and
+// authors, or run/read the weekly review (service-role writes). The count-only routes
+// (/liberation, /score-distribution, /health) stay public.
+app.use(['/api/dashboard/moderation-queue', '/api/dashboard/content-summary', '/api/dashboard/weekly-review'], requireSessionMiddleware, requireAdminMiddleware)
 app.use('/api/admin', adminRoutes)
 app.use('/api/social', socialMediaRoutes)
 app.use('/api', moderationRoutes)
