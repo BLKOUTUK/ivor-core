@@ -309,6 +309,9 @@ router.post('/workflow/trigger', async (req, res) => {
     }
     
     const webhookUrl = n8nWebhooks[workflowType] || n8nWebhooks.masterWorkflow
+    if (webhookUrl.startsWith('https://your-n8n-instance.com')) {
+      return res.status(503).json({ success: false, error: 'Workflow webhook not configured; nothing was triggered' })
+    }
     
     // Trigger N8N workflow
     const triggerData = {
@@ -339,14 +342,13 @@ router.post('/workflow/trigger', async (req, res) => {
         throw new Error(`N8N responded with status ${response.status}`)
       }
     } catch (fetchError) {
-      // If N8N is not accessible, simulate success for development
-      console.log('N8N trigger failed, simulating success:', fetchError.message)
-      res.json({ 
-        success: true, 
-        message: `${workflowType} workflow triggered (simulated)`,
-        workflowType,
-        platform,
-        note: 'N8N instance not accessible - simulated response' 
+      // Report the failure. (This used to answer success "simulated", so a caller
+      // believed a workflow ran when nothing did.)
+      console.error('N8N trigger failed:', fetchError.message)
+      res.status(502).json({
+        success: false,
+        error: `${workflowType} workflow was not triggered`,
+        details: fetchError.message
       })
     }
   } catch (error) {
@@ -382,10 +384,14 @@ router.post('/emergency/post', async (req, res) => {
       contentCalendar.push(emergencyContent)
       
       // Trigger immediate posting workflow
-      const postingWebhook = process.env.N8N_EMERGENCY_WEBHOOK || 'https://your-n8n-instance.com/webhook/emergency-post'
-      
+      const postingWebhook = process.env.N8N_EMERGENCY_WEBHOOK
+      if (!postingWebhook) {
+        results.push({ platform, status: 'failed', error: 'Emergency webhook not configured' })
+        continue
+      }
+
       try {
-        await fetch(postingWebhook, {
+        const postResponse = await fetch(postingWebhook, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -396,7 +402,8 @@ router.post('/emergency/post', async (req, res) => {
             source: 'admin_emergency'
           })
         })
-        
+        if (!postResponse.ok) throw new Error(`Webhook responded with status ${postResponse.status}`)
+
         results.push({ platform, status: 'triggered', contentId: emergencyContent.id })
       } catch (postError) {
         console.log(`Emergency post failed for ${platform}:`, postError.message)
@@ -404,9 +411,10 @@ router.post('/emergency/post', async (req, res) => {
       }
     }
     
-    res.json({
-      success: true,
-      message: 'Emergency posting initiated',
+    const anyTriggered = results.some(r => r.status === 'triggered')
+    res.status(anyTriggered ? 200 : 502).json({
+      success: anyTriggered,
+      message: anyTriggered ? 'Emergency posting initiated' : 'Emergency posting failed on every platform',
       results: results,
       contentIds: results.map(r => r.contentId).filter(Boolean)
     })

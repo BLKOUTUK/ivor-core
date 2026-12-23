@@ -129,25 +129,14 @@ router.post('/submit', async (req, res) => {
       created_at: new Date().toISOString()
     };
 
-    // Check if Supabase is configured
+    // Check if Supabase is configured. Fail plainly: a 'success' here would tell the
+    // submitter their event was saved when nothing was.
     if (!SUPABASE_URL || !SUPABASE_KEY) {
-      console.log('⚠️ [Events] Supabase not configured - returning mock response');
-      return res.status(201).json({
-        success: true,
-        message: liberationCheck.recommendation === 'auto-approve'
-          ? 'Event auto-approved (liberation-compliant)'
-          : 'Event submitted for review',
-        data: {
-          id: `mock-${Date.now()}`,
-          title,
-          date,
-          status: eventData.status
-        },
-        liberation: {
-          score: liberationCheck.liberationScore,
-          recommendation: liberationCheck.recommendation,
-          autoApproved: liberationCheck.recommendation === 'auto-approve'
-        }
+      console.error('[Events] Supabase not configured - submission NOT saved');
+      return res.status(503).json({
+        success: false,
+        error: 'Submissions unavailable',
+        message: 'Submissions are unavailable right now; nothing was saved. Please try again later.'
       });
     }
 

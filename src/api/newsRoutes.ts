@@ -130,25 +130,14 @@ router.post('/submit', async (req, res) => {
       created_at: new Date().toISOString()
     };
 
-    // Check if Supabase is configured
+    // Check if Supabase is configured. Fail plainly: a 'success' here would tell the
+    // submitter their article was saved when nothing was.
     if (!SUPABASE_URL || !SUPABASE_KEY) {
-      console.log('⚠️ [News] Supabase not configured - returning mock response');
-      return res.status(201).json({
-        success: true,
-        message: isAutoPublished
-          ? 'Article auto-published (liberation-compliant)'
-          : 'Article submitted for moderation',
-        data: {
-          id: `mock-${Date.now()}`,
-          title,
-          status: articleStatus
-        },
-        liberation: {
-          score: liberationCheck.liberationScore,
-          recommendation: liberationCheck.recommendation,
-          narrativeControl: liberationCheck.narrativeControl,
-          autoPublished: isAutoPublished
-        }
+      console.error('[News] Supabase not configured - submission NOT saved');
+      return res.status(503).json({
+        success: false,
+        error: 'Submissions unavailable',
+        message: 'Submissions are unavailable right now; nothing was saved. Please try again later.'
       });
     }
 
