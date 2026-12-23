@@ -47,8 +47,13 @@ router.post('/webhook', async (req, res) => {
 
   try {
     // Validate authentication
+    // Fail closed: with no secret configured, refuse everyone rather than accept anyone.
+    if (!WEBHOOK_SECRET) {
+      console.error('[Events Webhook] WEBHOOK_SECRET_TOKEN is not set; refusing the request')
+      return res.status(500).json({ error: 'Server misconfigured' })
+    }
     const authToken = req.headers['x-webhook-token'] || req.headers['X-Webhook-Token']
-    if (WEBHOOK_SECRET && authToken !== WEBHOOK_SECRET) {
+    if (authToken !== WEBHOOK_SECRET) {
       return res.status(401).json({
         error: 'Unauthorized',
         message: 'Invalid webhook token'

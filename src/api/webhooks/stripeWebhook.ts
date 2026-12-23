@@ -22,6 +22,12 @@ const paymentService = new PaymentService()
 router.post('/', async (req, res) => {
   const sig = req.headers['stripe-signature'] as string
 
+  // Fail closed: an empty secret would let anyone sign a payload with the empty key.
+  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+    console.error('STRIPE_WEBHOOK_SECRET is not set; refusing the request')
+    return res.status(500).send('Server misconfigured')
+  }
+
   if (!sig) {
     console.error('Missing Stripe signature header')
     return res.status(400).send('Missing signature')
