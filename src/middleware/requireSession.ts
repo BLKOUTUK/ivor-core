@@ -115,4 +115,27 @@ export function requireSessionMiddleware(req: Request, res: Response, next: Next
     })
 }
 
+/**
+ * Admins: who may use the admin-only routes. A session alone is not enough, since any
+ * member can hold one in the shared Supabase project. ADMIN_EMAILS (comma-separated)
+ * overrides the default. Same list as comms-blkout api/_auth.ts. (23 Dec 2026: one team member.)
+ */
+const DEFAULT_ADMIN_EMAILS = ['rob@blkoutuk.com']
+
+export function adminEmails(): string[] {
+  const raw = process.env.ADMIN_EMAILS
+  const list = raw ? raw.split(',') : DEFAULT_ADMIN_EMAILS
+  return list.map((e) => e.trim().toLowerCase()).filter(Boolean)
+}
+
+/** Use AFTER requireSessionMiddleware: refuses a signed-in non-admin with 403. */
+export function requireAdminMiddleware(req: Request, res: Response, next: NextFunction) {
+  if (req.method === 'OPTIONS') return next()
+  const email = (req.user?.email || '').trim().toLowerCase()
+  if (!req.user || !adminEmails().includes(email)) {
+    return res.status(403).json({ success: false, error: 'Admin access only' })
+  }
+  next()
+}
+
 export default requireSessionMiddleware

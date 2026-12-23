@@ -38,7 +38,7 @@ import speechRoutes from './api/speechRoutes.js'
 import guestInterviewRoutes from './api/guestInterviewRoutes.js'
 import panelImageRoutes from './api/panelImageRoutes.js'
 import campaignTrackingService from './services/CampaignTrackingService.js'
-import { requireSessionMiddleware } from './middleware/requireSession.js'
+import { requireSessionMiddleware, requireAdminMiddleware } from './middleware/requireSession.js'
 
 // Conversation Intelligence Service (Self-Improving System)
 import conversationIntelligenceService from './services/ConversationIntelligenceService.js'
@@ -151,6 +151,10 @@ app.post('/api/rsvp/:eventId/check-in', requireSessionMiddleware)
 
 // API routes
 app.use('/api', feedbackRoutes)
+// Admin-only (23 Dec 2026): these routes act with the service role and had no check at
+// all: resource create/update/delete, /scrape-website (fetches any URL), and social posting.
+// No BLKOUT app calls them without a session. Must sit before every mount below.
+app.use(['/api/admin', '/api/social/workflow', '/api/social/emergency'], requireSessionMiddleware, requireAdminMiddleware)
 app.use('/api/admin', adminRoutes)
 app.use('/api/social', socialMediaRoutes)
 app.use('/api', moderationRoutes)
