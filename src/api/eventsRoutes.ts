@@ -12,6 +12,7 @@
 
 import express from 'express';
 import axios from 'axios';
+import { requireSessionMiddleware, requireAdminMiddleware } from '../middleware/requireSession.js';
 
 const router = express.Router();
 
@@ -281,14 +282,14 @@ router.get('/pending', async (req, res) => {
  * POST /api/events/:id/approve
  * Approve a pending event
  */
-router.post('/:id/approve', async (req, res) => {
+router.post('/:id/approve', requireSessionMiddleware, requireAdminMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
 
     if (!SUPABASE_URL || !SUPABASE_KEY) {
-      return res.status(200).json({
-        success: true,
-        message: 'Event approved (mock mode)'
+      return res.status(503).json({
+        success: false,
+        error: 'Database not configured; nothing was changed'
       });
     }
 
@@ -325,15 +326,15 @@ router.post('/:id/approve', async (req, res) => {
  * POST /api/events/:id/reject
  * Reject a pending event
  */
-router.post('/:id/reject', async (req, res) => {
+router.post('/:id/reject', requireSessionMiddleware, requireAdminMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
     const { reason } = req.body;
 
     if (!SUPABASE_URL || !SUPABASE_KEY) {
-      return res.status(200).json({
-        success: true,
-        message: 'Event rejected (mock mode)'
+      return res.status(503).json({
+        success: false,
+        error: 'Database not configured; nothing was changed'
       });
     }
 
