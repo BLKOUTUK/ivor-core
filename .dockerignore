@@ -1,0 +1,4 @@
+# Never bake secrets, local deps or git history into the image
+.env*
+node_modules
+.git

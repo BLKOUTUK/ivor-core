@@ -13,7 +13,7 @@ const fs = require('fs');
 const WEBHOOK_URL = process.env.WEBHOOK_URL || 'http://localhost:8080/api/events/webhook';
 const WEBHOOK_TOKEN = process.env.WEBHOOK_SECRET_TOKEN;
 const EVENTBRITE_TOKEN = process.env.EVENTBRITE_API_TOKEN;
-const OUTSAVVY_API_KEY = process.env.OUTSAVVY_API_KEY || 'ZR8JUA8ILRSSVWUNFIT3';
+const OUTSAVVY_API_KEY = process.env.OUTSAVVY_API_KEY;
 
 const LOG_FILE = `scraping-${new Date().toISOString().split('T')[0]}.log`;
 
@@ -257,6 +257,11 @@ function extractTags(event) {
 
 // Scrape OutSavvy API (40% of approved events come from here!)
 async function scrapeOutSavvy() {
+  if (!OUTSAVVY_API_KEY) {
+    log('ERROR', 'OUTSAVVY_API_KEY not set, skipping OutSavvy (set it in the environment)');
+    return [];
+  }
+
   // Evidence shows OutSavvy is the #1 producer - use multiple search terms
   const searchTerms = [
     'black queer',
