@@ -301,7 +301,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         },
         "note": "40% of approved events come from OutSavvy - #1 producer!"
       }
@@ -319,7 +319,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         }
       }
     },
@@ -336,7 +336,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         }
       }
     },
@@ -353,7 +353,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         }
       }
     },
@@ -370,7 +370,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         },
         "note": "Found in approved events"
       }
@@ -388,7 +388,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         },
         "note": "Popular theme"
       }
@@ -406,7 +406,7 @@
           "range": 25
         },
         "headers": {
-          "Authorization": "Partner ZR8JUA8ILRSSVWUNFIT3"
+          "Authorization": "Partner ${OUTSAVVY_API_KEY}"
         },
         "note": "Social events found"
       }
